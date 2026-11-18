@@ -36,12 +36,15 @@ KISTI CMS Tier-3 사용자는 아래 UI(User Interface) 서버로 접속합니�
 | SSH 포트 | 48217 |
 | 운영체제 | AlmaLinux 9 |
 | 계정 | 포털에서 발급받은 사용자 ID |
+| 인증 | 비밀번호 + OTP 번호 |
+
+접속할 때에는 포털 비밀번호를 입력한 뒤, 이어서 OTP 앱에 표시된 번호를 입력합니다. OTP는 포털 가입 시 등록한 토큰을 사용합니다.
 
 > **⚠️ 주의**
 >
 > 기존 UI 서버인 ui20은 **2026년 11월 30일까지** 운영한 후 종료될 예정입니다. 앞으로는 cms-ui.sdfarm.kr 로 접속해 주시기 바랍니다. 이 문서의 일부 실행 예시에 남아 있는 `[geonmo@ui20 ~]$`, `[geonmo@ui10 ~]$` 같은 프롬프트는 예전 서버에서 실행한 예시이며, 명령어 사용법은 cms-ui.sdfarm.kr 에서도 같습니다.
 
-또한, 내부에서만 접속 가능한 GPU 서버인 cms-gpu01이 있습니다. 해당 서버는 NVidia P100이 설치되어 있어 기계학습을 이용한 프로그램을 사용하실 때에 권장됩니다. (cms-ui.sdfarm.kr 에 먼저 접속한 뒤 접속하세요.)
+또한, 내부에서만 접속 가능한 GPU 서버인 cms-gpu01이 있습니다. 해당 서버는 NVIDIA P100이 설치되어 있어 기계학습을 이용한 프로그램을 사용하실 때에 권장됩니다. (cms-ui.sdfarm.kr 에 먼저 접속한 뒤 접속하세요.)
 
 ### 리눅스 혹은 macOS 환경에서의 접속 방법
 
@@ -57,7 +60,7 @@ ssh -p 48217 [사용자 ID]@cms-ui.sdfarm.kr
 
 ### 윈도우에서 접속 방법
 
-윈도우는 OS 차원에서 ssh 프로그램을 제공하고 있지 않습니다. 윈도우 개발자 모드를 사용하여 bash 를 띄우지 않는 한 별도의 프로그램을 이용하여 접속을 하시기 바랍니다. 가장 유명한 프로그램으로 putty와 MobaXterm 등 다양한 프로그램이 있습니다. 여기서는 MobaXterm을 기준으로 설명드립니다.
+Windows 10(1809 이후) 및 Windows 11에는 OpenSSH 클라이언트가 기본으로 포함되어 있어, PowerShell이나 명령 프롬프트에서 위 리눅스와 같은 `ssh -p 48217 [사용자 ID]@cms-ui.sdfarm.kr` 명령어로 접속하실 수 있습니다. 다만 X-Windows 그래픽 환경(X11 Forwarding)이나 파일 전송을 편하게 쓰시려면 별도의 프로그램을 권장드립니다. 가장 유명한 프로그램으로 putty와 MobaXterm 등이 있으며, 여기서는 MobaXterm을 기준으로 설명드립니다.
 
 #### MobaXterm
 
@@ -73,7 +76,7 @@ MobaXterm 프로그램은 사용자 본인이 직접 홈페이지에서 파일�
 
 ##### 접속방법
 
-설치한 MobaXterm을 실행한 후 \[Session] - \[SSH] 버튼을 클릭하시고 아래 정보를 기입하시면 접속을 할 수 있는 세션을 생성하실 수 있습니다. 암호를 입력한 이후에는 암호 입력 없이 접속이 가능합니다.
+설치한 MobaXterm을 실행한 후 \[Session] - \[SSH] 버튼을 클릭하시고 아래 정보를 기입하시면 접속을 할 수 있는 세션을 생성하실 수 있습니다. 생성된 세션을 더블클릭하면 접속되며, 접속할 때마다 비밀번호와 OTP 번호를 입력합니다. (MobaXterm에 비밀번호를 저장하더라도 OTP 번호는 매번 입력해야 합니다.)
 
 * Remote host : cms-ui.sdfarm.kr
 * Specify username : 사용자 ID
@@ -118,7 +121,7 @@ ipa otptoken-add
 
 #### 인증서 발급과 VO CMS 가입
 
-인증서는 CERN CA 홈페이지([https://ca.cern.ch/ca/](https://ca.cern.ch/ca/))에서 \[New Grid User certificate] 항목을 이용하여 발급 받을 수 있습니다. 인증서는 발급 받은 직후에는 아무런 권한이 부여되어 있지 않습니다.  발급 후 VO CMS ([https://lcgvoms24.cern.ch:8443/voms/cms/user/home.action](https://lcgvoms24.cern.ch:8443/voms/cms/user/home.action)) 를 방문하여 CMS 자원 활용을 허가 받을 수 있습니다.
+인증서는 CERN CA 홈페이지([https://ca.cern.ch/ca/](https://ca.cern.ch/ca/))에서 \[New Grid User certificate] 항목을 이용하여 발급 받을 수 있습니다. 인증서는 발급 받은 직후에는 아무런 권한이 부여되어 있지 않습니다.  발급 후 CMS IAM 서버([https://cms-auth.cern.ch](https://cms-auth.cern.ch))에 CERN SSO로 로그인하여 Grid AUP(이용 약관)에 서명하고, 프로필에서 발급받은 인증서를 계정에 연결하면 CMS 자원 활용을 허가 받을 수 있습니다. Grid AUP 서명은 매년 갱신해야 합니다. (예전 VOMS 가입 페이지인 lcgvoms24.cern.ch 는 더 이상 사용하지 않습니다.)
 
 사용자는 VO CMS에 승인된 그리드 사용자 인증서를 이용하여 CMS 자원들에 접근할 수 있습니다. 예외적으로 KISTI CMS Tier-3 사용자 분들은 KISTI CMS Tier-3에 저장된 데이터에 접근을 할 때 해당 인증 없이 사용이 가능하도록 설정되어 있습니다. 하지만, 외부에 존재하는 데이터에 접근하기 위해서는 반드시 사용자 인증서가 있어야 합니다. 또한, 사용자가 그리드 작업을 제출하려면  본인의  인증서를 제출하려는 서버에 설치하여야 합니다.
 
@@ -162,9 +165,20 @@ chmod 644 $HOME/.globus/usercert.pem
 chmod 400 $HOME/.globus/userkey.pem
 ```
 
+#### 프록시 인증서 생성
+
+CRAB 작업 제출, 외부 데이터 접근, Rucio 등 그리드 서비스를 사용하려면 먼저 위 인증서로 VOMS 프록시 인증서를 만들어야 합니다. 인증서 암호를 입력하면 프록시가 /tmp/x509up\_u[UID] 파일로 생성됩니다.
+
+```bash
+## 프록시 생성 (기본 유효기간 12시간, --valid 168:00 처럼 늘릴 수 있습니다.)
+voms-proxy-init --voms cms
+## 프록시 정보 및 남은 유효기간 확인
+voms-proxy-info --all
+```
+
 ### (향후 사용예정) OIDC를 이용한 scitoken 등록
 
-oidc-agent는 사용방법이 기존 SSH 인증서를 등록하는 ssh-agent와 사용방법이 유사합니다. 사용방법을 잊어버렸을 경우를에대비하여   ssh-agent 사용방법과 유사하게 사용을 할 수 있도록 구성을 하시는 것을 추천드립니다.
+oidc-agent는 기존 SSH 키를 등록하는 ssh-agent와 사용방법이 유사합니다. 사용방법을 잊어버렸을 경우에 대비하여 ssh-agent 사용방법과 유사하게 사용을 할 수 있도록 구성을 하시는 것을 추천드립니다.
 
 #### 1. oidc-agent 설정 및 oidc-gen으로 신규 scitoken 등록 및 사용
 
@@ -283,12 +297,13 @@ cmsenv
 
 CRAB은 CMS 연구자들이 사용하는 그리드 작업 제출 프로그램입니다.
 
-CRAB을 사용하려면 CRAB과 관련한 환경변수들을 적용하여야 합니다. CVMFS를 통해 해당 환경변수들을 설정하실 수 있습니다.
+CRAB 명령어는 CVMFS로 제공되며, 위의 cmsset\_default.sh 를 적용하고 CMSSW 작업 디렉토리에서 cmsenv 를 수행하면 별도의 설정 없이 바로 사용할 수 있습니다.
 
 ```bash
 ### 올바른 CMSSW 작업 디렉토리에서 cmsenv를 수행한 후에,
-### For bash users,
-source /cvmfs/cms.cern.ch/crab3/crab.sh
+which crab
+## crab 명령어를 찾지 못하는 경우에만 아래 설정을 추가로 실행합니다.
+# source /cvmfs/cms.cern.ch/common/crab-setup.sh
 ```
 
 그리드 작업을 제출하기 앞서 반드시 본인이 T2\_KR\_KISTI와 T3\_KR\_KISTI에 쓰기 권한이 있는지를 확인하셔야 합니다.
@@ -357,36 +372,23 @@ cp result.root /xrd/store/user/[CERN ID]/
 
 CMS 연구에 사용되는 많은 코드들은 현재 GitHub에 등록되어 있습니다. 해당 코드를 UI 서버로 다운로드 받으실 때에는 저장소에서 제공되는 HTTPS 명령어를 사용하시면 편리하게 이용하실 수 있습니다. 하지만, 해당 저장소의 코드를 수정한 후 다시 업로드를 원하신다면 GitHub에 공개키를 등록하시기를 권장드립니다.
 
-SSH 공개키를 만들기 위해서는 다음과 같은 작업이 필요합니다.
+SSH 공개키를 만들기 위해서는 다음과 같은 작업이 필요합니다. 키 형식은 ECDSA를 사용합니다. (GitHub는 ed25519도 권장하지만, RHEL 계열 시스템의 암호화 정책 설정에 따라 ed25519 키가 무시될 수 있으므로 이 문서에서는 ECDSA를 사용합니다.)
 
 ```bash
-[geonmo@ui10 .ssh]$ ssh-keygen -t rsa
-Generating public/private rsa key pair.
-Enter file in which to save the key (/cms/ldap_home/geonmo/.ssh/id_rsa): 
+[[사용자 ID]@cms-ui ~]$ ssh-keygen -t ecdsa -b 521
+Generating public/private ecdsa key pair.
+Enter file in which to save the key (/cms/ldap_home/[사용자 ID]/.ssh/id_ecdsa): 
 Enter passphrase (empty for no passphrase): 
 Enter same passphrase again: 
-Your identification has been saved in /cms/ldap_home/geonmo/.ssh/id_rsa.
-Your public key has been saved in /cms/ldap_home/geonmo/.ssh/id_rsa.pub.
+Your identification has been saved in /cms/ldap_home/[사용자 ID]/.ssh/id_ecdsa
+Your public key has been saved in /cms/ldap_home/[사용자 ID]/.ssh/id_ecdsa.pub
 The key fingerprint is:
-1c:17:f5:77:f0:77:06:f6:8e:3e:32:49:24:2c:e9:cf geonmo@ui10.sdfarm.kr
-The key's randomart image is:
-+--[ RSA 2048]----+
-|          ... +  |
-|         o . o = |
-|        + + . . O|
-|       o + o   =+|
-|        S   . . .|
-|         o . o   |
-|          E + o  |
-|             o . |
-|                 |
-+-----------------+
-
+SHA256:(생략) [사용자 ID]@cms-ui.sdfarm.kr
 ```
 
 > **⚠️ 주의**
 >
-> 암호를 입력하지 않은 공개 및 비밀키를 만드시려면 Enter passphrase 항목에서 내용 없이 엔터를 입력하시면 됩니다. 해당 ssh 키 중 비밀키(id\_rsa)는 절대 유출이 되면 안됩니다. 암호 없이 만들어지기 때문에 외부 유출이 되면 해킹의 위험이 크므로 관리를 철저히 해주시기 바랍니다. (패스워드 유무와 상관없이 비밀키는 유출되면 안됩니다.)
+> 암호를 입력하지 않은 공개 및 비밀키를 만드시려면 Enter passphrase 항목에서 내용 없이 엔터를 입력하시면 됩니다. 해당 ssh 키 중 비밀키(id\_ecdsa)는 절대 유출이 되면 안됩니다. 암호 없이 만들어지기 때문에 외부 유출이 되면 해킹의 위험이 크므로 관리를 철저히 해주시기 바랍니다. (패스워드 유무와 상관없이 비밀키는 유출되면 안됩니다.)
 
 > **💡 참고**
 >
@@ -395,8 +397,8 @@ The key's randomart image is:
 생성된 공개키를 GitHub에 등록하시려면 해당 공개키의 정보를 확인하셔야 합니다. 간단하게 cat 명령어를 이용하여 내용을 확인하실 수 있습니다.
 
 ```bash
-[geonmo@ui10 .ssh]$ cat id_rsa.pub
-ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAQEAx3hsrp0tvlSt/Icp2hGQxeRmlIejJTugj/v4DnoztKRQIIiRgWKHDpxKji1eR7A9YusN51G6bZL5RZzJSfgbWiVBfmAKNfiQjHMte80vQlWdtTVXXff05k+aslqUWUTnuquhRnbS0hngamFrISW5/cQMDWUXEi0E4+UKcweG4pWsAYOaFgshj9dQ63JtOMOmbamhXNMxwhtFViQMSHVrEikHXsVIQx6bt64CYjQoGkkyXyqb5AdOtUtwDgRp/GIJSTia78NugdlGY/SdGmYlFR00LpNOqVoJ1tDRS6TniCmx26gTiUUYVDZ84WyNtvwFDaSphdBDDn3rXlgEuf9iBQ== geonmo@ui10.sdfarm.kr
+[[사용자 ID]@cms-ui ~]$ cat ~/.ssh/id_ecdsa.pub
+ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1MjEAAAAIbmlzdHA1MjEAAACFBA...(생략)... [사용자 ID]@cms-ui.sdfarm.kr
 ```
 
 GitHub에 계정 가입 후 로그인을 한 후 \[프로필 사진] - \[계정 설정]을 클릭합니다.
@@ -436,7 +438,7 @@ ssh -T git@github.com
 ### 참고문헌
 
 1. CERN CA 홈페이지([https://ca.cern.ch/ca/Help/?kbid=024010](https://ca.cern.ch/ca/Help/?kbid=024010))
-2. VO CMS 가입 홈페이지([https://lcgvoms24.cern.ch:8443/voms/cms/user/home.action](https://lcgvoms24.cern.ch:8443/voms/cms/user/home.action))
+2. CMS VO 가입 (CMS IAM) 홈페이지([https://cms-auth.cern.ch](https://cms-auth.cern.ch))
 3. CMS 인증서 발급 안내 TWiki page ([https://twiki.cern.ch/twiki/bin/view/CMSPublic/SWGuideLcgAccess](https://twiki.cern.ch/twiki/bin/view/CMSPublic/SWGuideLcgAccess))
 4. CMS 워크북 TWiki Page ([https://twiki.cern.ch/twiki/bin/view/CMSPublic/WorkBook](https://twiki.cern.ch/twiki/bin/view/CMSPublic/WorkBook))
 5. GitHub Docs - Using SSH over the HTTPS port ([https://docs.github.com/en/authentication/troubleshooting-ssh/using-ssh-over-the-https-port](https://docs.github.com/en/authentication/troubleshooting-ssh/using-ssh-over-the-https-port))
@@ -453,7 +455,7 @@ ssh -T git@github.com
 
 #### 계산 자원
 
-CMS Tier-3는 ALICE Tier-3인 KiAF 클러스터, 유전체사용자와클러스터 통합 환경으로 구성되어 있습니다. CMS Tier-3의 최저보장 논리CPU코어의 쿼터는  총 2,288개입니다. (물리코어는 절반인 1,144개)
+CMS Tier-3는 ALICE Tier-3인 KiAF 클러스터, 유전체 사용자 클러스터와 통합된 환경으로 구성되어 있습니다. CMS Tier-3의 최저보장 논리CPU코어의 쿼터는  총 2,288개입니다. (물리코어는 절반인 1,144개)
 
 KIAF의 1696, BIO의 1160개와 합쳐 총 5,144개의 작업 슬롯을 가지고 있습니다.
 
@@ -474,6 +476,8 @@ KISTI-GSDC CMS Tier-3에는 머신러닝, GPGPU 기능 제공을 위해 GPU 서�
 ssh cms-gpu01
 ```
 
+#### 스토리지 자원
+
 ##### 1. /cms (사용자 홈디렉토리 및 스크래치 공간)
 
 /cms 공간은 사용자들의 홈디렉토리 및 임시 작업물 보관을 위한 스크래치 용으로 제공됩니다. 총 저장공간은 20TB로 NAS 형식으로 마운트되어 있습니다. 홈디렉토리와 스크래치 공간은 서로 같은 공간을 공유하여 사용합니다.
@@ -486,7 +490,7 @@ ssh cms-gpu01
 
 ##### 2. /cms\_scratch (배치 스크래치 공간)
 
-공간 부족에 의하 추가로 10TB를 할당받은 공간입니다.
+공간 부족에 의해 추가로 10TB를 할당받은 공간입니다.
 
 > **❗ 중요**
 >
@@ -531,7 +535,7 @@ HTCondor는 우리 CMS Tier-3에서 제공하는 배치 시스템입니다. 해�
 
 * 클러스터 내부(UI, WN)에서는 permanent 스토리지를 /xrd 디렉토리로 바로 사용하면 됩니다. (예: /xrd/store/user/\[ID]/...) 이전에 사용하던 root://cms-xrdr.private.lo:2094 접두어는 더 이상 사용하지 않습니다.
 * 외부에서 KISTI 저장소에 접근을 하려면 root://cms-xrdr.sdfarm.kr:1094 (XRootD) 또는 davs://cms-xrdr.sdfarm.kr:1094 (WebDAV) 를 사용하여야 합니다.
-  * 이 경로는 사용자 프록시 인증서가 꼭 필요합니다.  (voms-proxy-init 명령어 참고)
+  * 이 경로는 사용자 프록시 인증서가 꼭 필요합니다.  (**2. 초기 환경 설정** 장의 '프록시 인증서 생성' 참고)
   * 실행 스크립트에서 인증서를 /tmp로 보내거나 작업디렉토리($\_CONDOR\_SCRATCH\_DIR)를 인증서 보관 디렉토리로 지정하여야 합니다.
 
 ### HTCondor 명령어 익혀보기
@@ -547,18 +551,18 @@ Name                             OpSys      Arch   State     Activity LoadAv Mem
 slot1@cms-gpu01.sdfarm.kr        LINUX      X86_64 Unclaimed Idle      0.000 386684  2+21:24:51                                                             
 slot1@cms-t3-wn3001.sdfarm.kr    LINUX      X86_64 Unclaimed Idle      0.000 193349  0+16:29:10                                                             
 slot2@cms-t3-wn3001.sdfarm.kr    LINUX      X86_64 Unclaimed Idle      0.000  87842  2+18:49:40                                                             
-slot2_1@cms-t3-wn3001.sdfarm.kr  LINUX      X86_64 Claimed   Busy      0.010   2944  0+14:22:49                                                             
-slot2_9@cms-t3-wn3001.sdfarm.kr  LINUX      X86_64 Claimed   Busy      1.000   2944  2+19:09:24                                                             
-slot2_10@cms-t3-wn3001.sdfarm.kr LINUX      X86_64 Claimed   Busy      1.000   2944  2+19:06:09       
+slot1_1@cms-t3-wn3001.sdfarm.kr  LINUX      X86_64 Claimed   Busy      0.010   2944  0+14:22:49                                                             
+slot1_9@cms-t3-wn3001.sdfarm.kr  LINUX      X86_64 Claimed   Busy      1.000   2944  2+19:09:24                                                             
+slot1_10@cms-t3-wn3001.sdfarm.kr LINUX      X86_64 Claimed   Busy      1.000   2944  2+19:06:09       
 ```
 
 > **💡 참고**
 >
-> 작업이 실행되는 작업 슬롯은 요청된 작업의 특성에 따라 유동적으로 변하게 됩니다. KISTI CMS Tier-3에서는 각 머신당 3개의 유동 슬롯을 준비하였으며 각각의 슬롯은 2:1:1로 CPU 자원을 할당하였습니다.
+> KISTI CMS Tier-3의 각 머신에는 작업용 유동(partitionable) 슬롯이 **1개(slot1)** 씩 있으며, 요청된 CPU·메모리 크기에 맞추어 slot1_1, slot1_2 … 처럼 작업 슬롯이 나뉘어 할당됩니다. condor_status 에 보이는 slot2~slot4 는 가용률 테스트 등을 위한 슬롯으로, 일반 사용자는 사용할 수 없습니다.
 
 > **❗ 중요**
 >
-> CMS 작업은 아무런 옵션이 없이 제출될 경우 CPU 1개, 메모리 2933MB를 사용하도록 설정됩니다. 이 자원 요구량기보다 더 크게 요청할 경우 자원 확보가 용이하지 않아 작업이 실행되지 않을 수 있으니 참고 바랍니다.
+> CMS 작업은 아무런 옵션이 없이 제출될 경우 CPU 1개, 메모리 2933MB를 사용하도록 설정됩니다. 이 자원 요구량보다 더 크게 요청할 경우 자원 확보가 용이하지 않아 작업이 실행되지 않을 수 있으니 참고 바랍니다.
 
 ### condor\_q
 
@@ -569,9 +573,9 @@ condor\_q는 작업에 대한 정보를 확인할 수 있습니다. 제출된 �
 
 -- Schedd: ui10.sdfarm.kr : <134.75.124.121:9618?... @ 05/21/20 10:59:50
 OWNER  BATCH_NAME                                                   SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
-jhchoi RequestTest_VBFHToWWToLNuQQ_M350__2016__10000               5/16 15:46      _      1      _      _      1 3671768.0
-jhchoi RequestTest_VBFHToWWToLNuQQ_M450__2016__10000               5/16 15:46      _      1      _      _      1 3671777.0
-jhchoi RequestTest_VBFHToWWToLNuQQ_M175__2016__10000               5/16 15:46      _      1      _      _      1 3671780.0
+user01 RequestTest_VBFHToWWToLNuQQ_M350__2016__10000               5/16 15:46      _      1      _      _      1 3671768.0
+user01 RequestTest_VBFHToWWToLNuQQ_M450__2016__10000               5/16 15:46      _      1      _      _      1 3671777.0
+user01 RequestTest_VBFHToWWToLNuQQ_M175__2016__10000               5/16 15:46      _      1      _      _      1 3671780.0
 
 [geonmo@ui20 geonmo]$ condor_q -l 3671768.0 | grep Request
 RequestCpus = 1
@@ -636,7 +640,7 @@ Last successful match: Wed May 20 21:41:45 2020
 
 **📄 template.jds**
 ```bash
-#### 작업목록에서 확인할이름을 지정합니다. 
+#### 작업목록에서 확인할 이름을 지정합니다. 
 JobBatchName = condorTestJobs 
 #### executable은 실행할 프로그램을 입력합니다. 
 # 바이너리 실행 파일을 입력하기도 하지만, 
@@ -735,15 +739,15 @@ alias condor_submit='condor_submit -append accounting_group="group_cms"'
 
 #### 작업 실행 OS 지정 (container universe)
 
-UI 서버는 AlmaLinux 9(EL9) 환경입니다. 작업이 UI에서 테스트한 것과 같은 OS 환경에서 실행되도록, JDS에 container universe와 OS 이미지를 지정하여 제출하는 것을 권장합니다. EL9용 CMSSW(el9\_amd64\_\*)는 osgvo-el9 이미지를 사용합니다.
+UI 서버는 AlmaLinux 9(EL9) 환경입니다. 작업이 UI에서 테스트한 것과 같은 OS 환경에서 실행되도록, JDS에 container universe와 OS 이미지를 지정하여 제출하는 것을 권장합니다. EL9용 CMSSW(el9\_amd64\_\*)는 CMS가 CVMFS(unpacked.cern.ch)로 제공하는 cmssw/el9 이미지를 사용합니다. (cmssw-el9 명령어와 같은 이미지입니다.)
 
-예전 UI(CentOS7)에서 사용하던 condor\_submit6, condor\_submit7 명령어는 더 이상 사용하지 않습니다. SLC6/CentOS7용 구버전 CMSSW(slc6\_\*, slc7\_\*)로 작업해야 하는 경우에는 이미지만 osgvo-el6 / osgvo-el7 로 바꾸어 제출합니다.
+예전 UI(CentOS7)에서 사용하던 condor\_submit6, condor\_submit7 명령어는 더 이상 사용하지 않습니다. SLC6/CentOS7용 구버전 CMSSW(slc6\_\*, slc7\_\*)로 작업해야 하는 경우에는 이미지만 cmssw/el6 / cmssw/el7 로 바꾸어 제출합니다.
 
 ```bash
 universe        = container
-## 필요한 OS에 맞게 이미지를 선택합니다. (osgvo-el6 / osgvo-el7 / osgvo-el8 / osgvo-el9)
-container_image = /cvmfs/singularity.opensciencegrid.org/opensciencegrid/osgvo-el7:latest
-+SingularityBind = "/cvmfs,/etc/condor,/cms,/cms_scratch,/var/lib/condor,/run/user"
+## 필요한 OS에 맞게 이미지를 선택합니다. (cmssw/el6 / cmssw/el7 / cmssw/el8 / cmssw/el9)
+container_image = /cvmfs/unpacked.cern.ch/registry.hub.docker.com/cmssw/el7:x86_64
++SingularityBind = "/cvmfs,/etc/condor,/cms,/cms_scratch,/xrd,/var/lib/condor,/run/user"
 accounting_group = group_cms
 ```
 
@@ -784,13 +788,7 @@ dasgoclient --query "dataset file=/store/mc/RunIIFall17NanoAODv4/ZZ_TuneCP5_13Te
 
 해당 파일의 데이터셋과 CMSSW 버전을 확인하였습니다. CMSSW의 버전이 10\_2\_9 이므로 작업 공간은 이 버전과 비슷하거나 살짝 높아야 합니다. 여기서는 10\_2\_9 버전으로 작업을 진행하겠습니다.
 
-```bash
-cmsrel CMSSW_10_2_9
-```
-
-> Waiting for release information to be obtained via [https://cmssdt.cern.ch/SDT/releases.map?release=CMSSW\_10\_2\_9\&architecture=slc7\_amd64\_gcc700\&scram=V2\_2\_9\_pre04\&releasetop=/cvmfs/cms.cern.ch/slc7\_amd64\_gcc700/cms/cmssw/CMSSW\_10\_2\_9](https://cmssdt.cern.ch/SDT/releases.map?release=CMSSW_10_2_9\&architecture=slc7_amd64_gcc700\&scram=V2_2_9_pre04\&releasetop=/cvmfs/cms.cern.ch/slc7_amd64_gcc700/cms/cmssw/CMSSW_10_2_9) (timeout in 7s) WARNING: Developer's area is created for non-production architecture slc7\_amd64\_gcc700. **Production architecture for this release is slc6\_amd64\_gcc700.**
-
-위 메시지를 참고하여 사용 중인 UI 서버(cms-ui.sdfarm.kr, AlmaLinux 9)에서 SLC6 컨테이너 환경으로 들어갑니다. 또한, SCRAM\_ARCH=slc6\_amd64\_gcc700 환경변수를 이용하여 작업공간을 생성하고 src 디렉토리로 이동합니다.
+CMSSW\_10\_2\_9의 production architecture는 **slc6\_amd64\_gcc700** 입니다. (Release Map([https://cmssdt.cern.ch/SDT/releases.map](https://cmssdt.cern.ch/SDT/releases.map))에서 확인할 수 있습니다.) EL9 UI 서버(cms-ui.sdfarm.kr)에는 이 아키텍처가 없으므로, SLC6 컨테이너 환경으로 들어간 뒤 SCRAM\_ARCH=slc6\_amd64\_gcc700 환경변수를 이용하여 작업공간을 생성하고 src 디렉토리로 이동합니다.
 
 ```bash
 cmssw-el6
@@ -823,7 +821,7 @@ LFNTool.py README.md filedialog.py filelist.txt getZMass.py gui.py run.sh setup.
 
 각 파일들의 세부 설명은 GitHub 페이지를 참고해주시기 바랍니다.
 
-filstlist.txt 파일은 dasgoclient를 이용하여 생성할 수 있습니다. 다음 명령어를 참고해주시기 바랍니다.
+filelist.txt 파일은 dasgoclient를 이용하여 생성할 수 있습니다. 다음 명령어를 참고해주시기 바랍니다.
 
 ```
 ## 파일 리스트 추출
@@ -858,11 +856,13 @@ executable = run.sh
 universe = container
 
 ## 작업 공간을 만든 OS(SLC6, CMSSW_10_2_9)에 맞추어 이미지를 지정합니다.
-container_image = /cvmfs/singularity.opensciencegrid.org/opensciencegrid/osgvo-el6:latest
+container_image = /cvmfs/unpacked.cern.ch/registry.hub.docker.com/cmssw/el6:x86_64
 getenv = True
 arguments = $(DATAFile)
 
-transfer_input_files = getZMass.py , /tmp/x509up_u556800422, LFNTool.py
+## voms-proxy-init 으로 만든 본인의 프록시 인증서를 작업과 함께 전송합니다.
+use_x509userproxy = true
+transfer_input_files = getZMass.py, LFNTool.py
 should_transfer_files = YES
 when_to_transfer_output = ON_EXIT
 
@@ -873,7 +873,7 @@ log = condor.log
 transfer_output_files = zcandmass.root
 transfer_output_remaps = "zcandmass.root = zcandmass_$(Process).root"
 accounting_group = group_cms
-+SingularityBind = "/cvmfs,/etc/condor,/cms,/cms_scratch,/var/lib/condor,/run/user"
++SingularityBind = "/cvmfs,/etc/condor,/cms,/cms_scratch,/xrd,/var/lib/condor,/run/user"
 queue DATAFile from filelist.txt
 ```
 
@@ -887,7 +887,7 @@ WN에서 run.sh 스크립트를 통해 실행이 되며 인자로 $(DATAFile)이
 
 accounting\_group은 통합팜에서 작업을 실행하기 위해 필요합니다.
 
-container universe는 apptainer 컨테이너 런타임 활용을 위해서 사용됩니다. 사용되는 이미지는 .sif 포맷이나 일반 디렉토리(혹은  /cvmfs)를 지정할 수 있습니다. 이 예제는 SLC6 환경(cmssw-el6)에서 작업 공간을 만들었으므로 osgvo-el6 이미지를 사용합니다. EL9용 CMSSW로 작업 공간을 만들었다면 osgvo-el9 이미지를 지정하세요.
+container universe는 apptainer 컨테이너 런타임 활용을 위해서 사용됩니다. 사용되는 이미지는 .sif 포맷이나 일반 디렉토리(혹은  /cvmfs)를 지정할 수 있습니다. 이 예제는 SLC6 환경(cmssw-el6)에서 작업 공간을 만들었으므로 같은 이미지인 cmssw/el6 을 사용합니다. EL9용 CMSSW로 작업 공간을 만들었다면 cmssw/el9 이미지를 지정하세요.
 
 > **💡 참고**
 >
@@ -919,7 +919,7 @@ cp hep-tools/create-batch $HOME/bin
 
 ### 2. 사용방법 안내
 
-create-batch는 최신 트렌드에 맞쳐 **cmsRun 작업**과 **일반 bash를 통한 스크립트 작업** 모두 **대응 가능**합니다. 다음 도움말을 참고하여 cmsRun인지 일반 스크립트인지에 따라 적절하게 사용하시기 바랍니다.
+create-batch는 최신 트렌드에 맞춰 **cmsRun 작업**과 **일반 bash를 통한 스크립트 작업** 모두 **대응 가능**합니다. 다음 도움말을 참고하여 cmsRun인지 일반 스크립트인지에 따라 적절하게 사용하시기 바랍니다.
 
 ```bash
 (base) [geonmo@ui10 hep-tools]$ ./create-batch  
@@ -971,13 +971,13 @@ Optional, condor-specific :
 
 데이터 파일의 위치를 정확하게 알고 있을 경우에는 데이터 전송을 매우 빠르고 쉽게 처리할 수 있습니다. 다음 명령어로 데이터를 전송할 수 있습니다.
 
-xrdcp root://\[source of data file]//\[Path of source data file \[Dest]
+`xrdcp root://[원본 서버]//[원본 파일 경로] [받을 위치]`
 
 ```bash
 xrdcp root://eoscms.cern.ch//store/mc/SAM/GenericTTbar/AODSIM/CMSSW_9_2_6_91X_mcRun1_realistic_v2-v1/00000/CE860B10-5D76-E711-BCA8-FA163EAA761A.root .
 
 ## xrdcp는 -r (하위 디렉토리 포함) 기능이 지원됩니다.
-xrdcp root://eoscms.cern.ch//store/mc/SAM/GenericTTbar/AODSIM/CMSSW_9_2_6_91X_mcRun1_realistic_v2-v1/00000 .
+xrdcp -r root://eoscms.cern.ch//store/mc/SAM/GenericTTbar/AODSIM/CMSSW_9_2_6_91X_mcRun1_realistic_v2-v1/00000 .
 
 ```
 
@@ -1046,7 +1046,11 @@ export RUCIO_USER=t3_kr_kisti_local_users
 rucio add-rule cms:[DATASET] 1 T3_KR_KISTI
 ```
 
-* 다음 명령어로 rucio 명령어를 사용 가능하도록 설정합니다. (rucioenv 명령어로 대체 가)
+> **💡 참고**
+>
+> 아래 예시는 기존 rucio 명령어 형식(add-rule, list-rules, delete-rule 등)입니다. Rucio 클라이언트 36.0 버전부터는 `rucio rule ...`, `rucio account ...`, `rucio rse ...` 처럼 그룹별 명령어 체계로 바뀌고 있습니다. 예시 명령어가 동작하지 않거나 경고가 나오면 `rucio --version` 으로 버전을 확인하고, `rucio rule --help`, `rucio account --help` 로 새 명령어 형식을 확인하시기 바랍니다.
+
+* 다음 명령어로 rucio 명령어를 사용 가능하도록 설정합니다. (rucioenv 명령어로 대체 가능)
 
 ```
 ###CMSSW 디렉토리 내에서 cmsenv를 하였을 경우 작동 안될 가능성 있음.
@@ -1069,10 +1073,10 @@ rucio add-rule cms:[DATASET] 1 T3_KR_KISTI
 rucio add-rule --ask-approval cms:[DATASET] 1 T3_KR_KISTI
 ```
 
-* 아래 명령어로 데이터셋 전송 상태를 확인행합니다
+* 아래 명령어로 데이터셋 전송 상태를 확인합니다.
 
 ```
-rucio list-rules --account geonmo
+rucio list-rules --account [CERN ID]
 ```
 
 * 출력형식
@@ -1094,7 +1098,7 @@ rucio 로 전송한 데이터셋은  rucio delete-rule 명령어로 삭제가 �
 > 개인 계정으로 rucio를 사용하다가 서비스를 더 이상 이용하지 않게 되는 경우, 아래 방법으로 `rucio list-rules --account [CERN ID]` 에 나오는 **모든 rule을 반드시 삭제**해 주시기 바랍니다. 개인 계정의 rule은 사이트 관리자도 삭제할 수 없습니다. 공용 계정(t3_kr_kisti_local_users)으로 추가한 rule은 이 절차가 필요하지 않습니다.
 
 ```bash
-[geonmo@ui20 ~]$ rucio list-rules --account geonmo
+[geonmo@ui20 ~]$ rucio list-rules --account [CERN ID]
 ID                                ACCOUNT    SCOPE:NAME
                                     STATE[OK/REPL/STUCK]    RSE_EXPRESSION      COPIES  EXPIRES (UTC)    CREATED (UTC)
 --------------------------------  ---------  ------------------------------------------------------------------------------------------------------------------------------------------------
@@ -1107,7 +1111,7 @@ ID                                ACCOUNT    SCOPE:NAME
 
 ### 4. rucio 사용량 및 쿼터 확인
 
-rucio를 호라용하실 때 사용량 및 쿼터 용량 확인이 필요하신 경우가 있습니다. 아래와 같이 확인하시기 바랍니다.
+rucio를 활용하실 때 사용량 및 쿼터 용량 확인이 필요하신 경우가 있습니다. 아래와 같이 확인하시기 바랍니다.
 
 #### (1) 쿼터 확인
 
@@ -1153,27 +1157,27 @@ USAGE:
   ------
     account: sync_t3_kr_kisti       used: 64.192 TB                 percentage: 58.65                                                                      
   ------
-    account: jlee                   used: 12.457 TB                 percentage: 11.38                                                                      
+    account: user03                 used: 12.457 TB                 percentage: 11.38                                                                      
   ------
     account: geonmo                 used: 7.077 TB                  percentage: 6.47                                                                       
   ------
-    account: heewon                 used: 4.831 TB                  percentage: 4.41                                                                       
+    account: user04                 used: 4.831 TB                  percentage: 4.41                                                                       
   ------
-    account: yhoonlee               used: 3.691 TB                  percentage: 3.37                                                                       
+    account: user05                 used: 3.691 TB                  percentage: 3.37                                                                       
   ------
-    account: jichoi                 used: 2.658 TB                  percentage: 2.43                                                                       
+    account: user06                 used: 2.658 TB                  percentage: 2.43                                                                       
   ------
-    account: soohwan                used: 2.204 TB                  percentage: 2.01                                                                       
+    account: user07                 used: 2.204 TB                  percentage: 2.01                                                                       
   ------
-    account: mchoi                  used: 1.995 TB                  percentage: 1.82                                                                       
+    account: user08                 used: 1.995 TB                  percentage: 1.82                                                                       
   ------
-    account: yjeong                 used: 1.507 TB                  percentage: 1.38                                                                       
+    account: user09                 used: 1.507 TB                  percentage: 1.38                                                                       
   ------
-    account: haoh                   used: 128.632 GB                percentage: 0.12                                                                       
+    account: user10                 used: 128.632 GB                percentage: 0.12                                                                       
   ------
-    account: gylee                  used: 50.821 GB                 percentage: 0.05                                                                       
+    account: user11                 used: 50.821 GB                 percentage: 0.05                                                                       
   ------
-    account: dakang                 used: 10.063 GB                 percentage: 0.01                                                                       
+    account: user12                 used: 10.063 GB                 percentage: 0.01                                                                       
   ------
   rse_id: 1983977ffc0e47ffb2b1c4d496a8297f
 ------
@@ -1220,7 +1224,7 @@ WN에서 스토리지 데이터를 접근하는 방법에 대해서 기술합니
 **▶ ROOT**
 ```
 ## 클러스터 내부에서는 /xrd 경로로 바로 접근
-root -l /xrd/store/user/[CERNID]/~~.root
+root -l /xrd/store/user/[CERN ID]/~~.root
 or
 datafile = TFile::Open("/xrd/store/user/~~");
 ```
@@ -1247,15 +1251,15 @@ process.source = cms.Source("PoolSource",
 **▶ ROOT**
 ```
 ## XRootD 프로토콜로 접근
-root -l root://cms-t2-se01.sdfarm.kr:1096//store/user/[CERNID]/~~.root
+root -l root://cms-t2-se01.sdfarm.kr:1095//store/user/[CERN ID]/~~.root
 or
-datafile = TFile::Open("root://cms-t2-se01.sdfarm.kr:1096//store/user/~~");
+datafile = TFile::Open("root://cms-t2-se01.sdfarm.kr:1095//store/user/~~");
 ```
 
 **▶ PyROOT**
 ```
 ## In pyROOT,
-datafile = TFile.Open("root://cms-t2-se01.sdfarm.kr:1096//store/user/~~")
+datafile = TFile.Open("root://cms-t2-se01.sdfarm.kr:1095//store/user/~~")
 ```
 
 **▶ CMSSW**
@@ -1263,7 +1267,7 @@ datafile = TFile.Open("root://cms-t2-se01.sdfarm.kr:1096//store/user/~~")
 ## T2 데이터의 경우, XRootD PFN 접근 가능합니다.
 process.source = cms.Source("PoolSource",                            
             fileNames = cms.untracked.vstring(
-            'root://cms-t2-se01.sdfarm.kr:1096//store/user/~~.root',
+            'root://cms-t2-se01.sdfarm.kr:1095//store/user/~~.root',
     )
 )
 ```
@@ -1314,9 +1318,9 @@ Tier-3에 결과파일을 저장하기 위해서는 아래 옵션을 사용합�
 **📄 crabConfig.py**
 ```python
 config.General.transferOutputs = True
-config.Site.storageSite = T3_KR_KISTI
+config.Site.storageSite = 'T3_KR_KISTI'
 # T2에 저장하려면
-config.Site.storageSite = T2_KR_KISTI
+# config.Site.storageSite = 'T2_KR_KISTI'
 ```
 
 > **❗ 중요**
@@ -1330,16 +1334,16 @@ config.Site.storageSite = T2_KR_KISTI
 **📄 crabConfig.py**
 ```python
 config.General.transferOutputs = True
-config.Site.storageSite = T2_KR_KISTI
+config.Site.storageSite = 'T2_KR_KISTI'
 config.Data.publication = True
-config.Data.outputDatasetTag = '<DATASET's NAME>'
+config.Data.outputDatasetTag = '<DATASET_NAME>'
 ```
 
 생성된 데이터셋을 대상으로 작업을 돌릴 경우에는 DBS Instance를 "global"에서 "phys03"으로 변경해야 합니다.
 
 **📄 crabConfig_2nd.py**
 ```python
-config.Data.inputDataset = '<DATASET's NAME>/USER'
+config.Data.inputDataset = '<DATASET_NAME>/USER'
 config.Data.inputDBS = 'phys03'
 ```
 
@@ -1392,6 +1396,9 @@ error = job_$(Process).err
 request_cpus=1
 request_GPUs = 1
 
+### Group Account 정보 (통합팜 사용을 위해 반드시 필요)
+accounting_group = group_cms
+
 queue 1
 ```
 
@@ -1440,7 +1447,7 @@ TMPDIR=$PWD pip install --cache-dir=$HOME/pip_cache jupyter pandas seaborn torch
 source my_workspace/bin/activate
 jupyter notebook
 ## 혹은 포트 개방 후 본인 컴퓨터의 브라우저에서 지정한 포트로 연결하여 사용 가능
-jupyter notebook --no-browser --ip 0.0.0.0 --port XXXX
+jupyter notebook --no-browser --ip 127.0.0.1 --port XXXX
 ```
 
 #### local 컴퓨터에서 접속
@@ -1472,17 +1479,17 @@ jupyter notebook --no-browser --ip 0.0.0.0 --port XXXX
 작업의 CPU 사용률을 확인하면 대략 알 수 있습니다.
 
 ```
-[geonmo@ui20 manifests]$ condor_jobstatus runiyal
+[geonmo@ui20 manifests]$ condor_jobstatus user02 
  ID         Owner   RemoteHost                    CPUsUsage            
-9100463.0   runiyal slot1@bio-wn3006.sdfarm.kr    0.001307340657177903 
-9100471.0   runiyal slot1@bio-wn3017.sdfarm.kr    0.002598957544583386 
-9100537.0   runiyal slot1@bio-wn3015.sdfarm.kr    0.002616651650138061 
-9100561.0   runiyal slot1@bio-wn3015.sdfarm.kr    0.002691392044219451 
-9100664.0   runiyal slot3@bio-wn3016.sdfarm.kr    0.002509965002770551 
-9100709.0   runiyal slot1@bio-wn3011.sdfarm.kr    0.004661354284485942 
-9101560.0   runiyal slot2@bio-wn3011.sdfarm.kr    0.004759655887460485 
-9101561.0   runiyal slot3@condor-wn1012.sdfarm.kr 0.02173146070995057  
-9101575.0   runiyal slot2@condor-wn1008.sdfarm.kr 0.002791534221159765 
+9100463.0   user02  slot1@bio-wn3006.sdfarm.kr    0.001307340657177903 
+9100471.0   user02  slot1@bio-wn3017.sdfarm.kr    0.002598957544583386 
+9100537.0   user02  slot1@bio-wn3015.sdfarm.kr    0.002616651650138061 
+9100561.0   user02  slot1@bio-wn3015.sdfarm.kr    0.002691392044219451 
+9100664.0   user02  slot3@bio-wn3016.sdfarm.kr    0.002509965002770551 
+9100709.0   user02  slot1@bio-wn3011.sdfarm.kr    0.004661354284485942 
+9101560.0   user02  slot2@bio-wn3011.sdfarm.kr    0.004759655887460485 
+9101561.0   user02  slot3@condor-wn1012.sdfarm.kr 0.02173146070995057  
+9101575.0   user02  slot2@condor-wn1008.sdfarm.kr 0.002791534221159765 
 
 ```
 
@@ -1490,7 +1497,7 @@ jupyter notebook --no-browser --ip 0.0.0.0 --port XXXX
 
 (2)  머신 상태가 불량한 경우,
 
-아래처럼 작업의 CPU 사용률이 0.0이면서 같은 머신에서 여러 작업들이 멈쳐 있는 경우라면 해당 머신에 문제가 생긴 것으로 판단할 수 있습니다.
+아래처럼 작업의 CPU 사용률이 0.0이면서 같은 머신에서 여러 작업들이 멈춰 있는 경우라면 해당 머신에 문제가 생긴 것으로 판단할 수 있습니다.
 
 ```
 [geonmo@ui20 manifests]$ condor_jobstatus geonmo
